@@ -8,7 +8,7 @@ import CopyButton from "./CopyButton";
 interface TokenCardProps {
   name: string;
   symbol: string;
-  contractAddress: string;
+  address: string;
   priceUsd: string;
   marketCap: string;
   volume24h: string;
@@ -16,12 +16,13 @@ interface TokenCardProps {
   website?: string;
   twitter?: string;
   telegram?: string;
+  discord?: string;
 }
 
 export default function TokenCard({
   name,
   symbol,
-  contractAddress,
+  address,
   priceUsd,
   marketCap,
   volume24h,
@@ -29,7 +30,9 @@ export default function TokenCard({
   website,
   twitter,
   telegram,
+  discord,
 }: TokenCardProps) {
+  const contractAddress = address;
   const truncateAddress = (address: string) => {
     return `${address.slice(0, 6)}...${address.slice(-4)}`;
   };
@@ -86,6 +89,13 @@ export default function TokenCard({
             {telegram && (
               <Button size="icon" variant="outline" asChild className="h-9 w-9">
                 <a href={telegram} target="_blank" rel="noopener noreferrer">
+                  <Send className="h-4 w-4" />
+                </a>
+              </Button>
+            )}
+            {discord && (
+              <Button size="icon" variant="outline" asChild className="h-9 w-9">
+                <a href={discord} target="_blank" rel="noopener noreferrer">
                   <Send className="h-4 w-4" />
                 </a>
               </Button>

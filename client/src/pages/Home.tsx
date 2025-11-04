@@ -5,16 +5,23 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import ThemeToggle from "@/components/ThemeToggle";
 import TokenResults from "@/components/TokenResults";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+  const { toast } = useToast();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       setHasSearched(true);
       console.log('Searching for:', searchQuery);
+    } else {
+      toast({
+        title: "Please enter a search query",
+        variant: "destructive",
+      });
     }
   };
 

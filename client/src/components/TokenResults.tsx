@@ -1,5 +1,7 @@
-import { ArrowLeft } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import TokenCard from "./TokenCard";
 
 interface TokenResultsProps {
@@ -7,32 +9,34 @@ interface TokenResultsProps {
   onBack: () => void;
 }
 
+interface TokenData {
+  address: string;
+  name: string;
+  symbol: string;
+  priceUsd: string;
+  marketCap: string;
+  volume24h: string;
+  priceChange24h: number;
+  website?: string;
+  twitter?: string;
+  telegram?: string;
+  discord?: string;
+}
+
 export default function TokenResults({ searchQuery, onBack }: TokenResultsProps) {
-  const mockTokens = [
-    {
-      id: "1",
-      name: "x402,402,402x",
-      symbol: "X402",
-      contractAddress: "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
-      priceUsd: "$0.001234",
-      marketCap: "$1,234,567",
-      volume24h: "$987,654",
-      priceChange24h: 8.42,
-      website: "https://example.com",
-      twitter: "https://twitter.com/example",
+  const { data, isLoading, error } = useQuery<{ tokens: TokenData[] }>({
+    queryKey: ['/api/tokens/search', searchQuery],
+    queryFn: async () => {
+      const response = await fetch(`/api/tokens/search?query=${encodeURIComponent(searchQuery)}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch tokens');
+      }
+      return response.json();
     },
-    {
-      id: "2",
-      name: "402 Coin",
-      symbol: "402",
-      contractAddress: "8yKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
-      priceUsd: "$0.000567",
-      marketCap: "$567,890",
-      volume24h: "$123,456",
-      priceChange24h: -3.21,
-      telegram: "https://t.me/example",
-    },
-  ];
+    enabled: !!searchQuery,
+  });
+
+  const tokens = data?.tokens || [];
 
   return (
     <main className="container max-w-6xl mx-auto px-4 py-8">
@@ -48,16 +52,40 @@ export default function TokenResults({ searchQuery, onBack }: TokenResultsProps)
         <div>
           <h1 className="text-3xl font-bold">Search Results</h1>
           <p className="text-muted-foreground">
-            Found {mockTokens.length} tokens matching "{searchQuery}"
+            {isLoading ? 'Searching...' : `Found ${tokens.length} tokens matching "${searchQuery}"`}
           </p>
         </div>
       </div>
 
-      <div className="grid gap-6">
-        {mockTokens.map((token) => (
-          <TokenCard key={token.id} {...token} />
-        ))}
-      </div>
+      {isLoading && (
+        <div className="flex items-center justify-center py-16">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      )}
+
+      {error && (
+        <Card className="p-8 text-center">
+          <p className="text-destructive mb-2">Failed to search for tokens</p>
+          <p className="text-sm text-muted-foreground">Please try again later</p>
+        </Card>
+      )}
+
+      {!isLoading && !error && tokens.length === 0 && (
+        <Card className="p-8 text-center">
+          <p className="text-muted-foreground">No tokens found matching "{searchQuery}"</p>
+          <p className="text-sm text-muted-foreground mt-2">
+            Try searching for "402" or a specific token symbol
+          </p>
+        </Card>
+      )}
+
+      {!isLoading && !error && tokens.length > 0 && (
+        <div className="grid gap-6">
+          {tokens.map((token) => (
+            <TokenCard key={token.address} {...token} />
+          ))}
+        </div>
+      )}
     </main>
   );
 }
