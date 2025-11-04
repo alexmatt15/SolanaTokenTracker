@@ -1,82 +1,89 @@
 import { useState } from "react";
+import { Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import TokenHeader from "@/components/TokenHeader";
-import MarketMetrics from "@/components/MarketMetrics";
-import TokenInfo from "@/components/TokenInfo";
-import TradingInfo from "@/components/TradingInfo";
-import SocialLinks from "@/components/SocialLinks";
-import RefreshButton from "@/components/RefreshButton";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import ThemeToggle from "@/components/ThemeToggle";
+import TokenResults from "@/components/TokenResults";
 
 export default function Home() {
-  const [lastUpdated, setLastUpdated] = useState(new Date());
+  const [searchQuery, setSearchQuery] = useState("");
+  const [hasSearched, setHasSearched] = useState(false);
 
-  const handleRefresh = () => {
-    console.log('Refreshing data...');
-    setLastUpdated(new Date());
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      setHasSearched(true);
+      console.log('Searching for:', searchQuery);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <h1 className="text-xl font-bold">Token Tracker</h1>
-            <Badge variant="secondary" className="hidden sm:inline-flex">
-              Solana
-            </Badge>
+    <div className="min-h-screen bg-gradient-to-b from-background via-background to-card">
+      <header className="container max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold text-lg">
+            402
           </div>
-          <div className="flex items-center gap-4">
-            <RefreshButton onRefresh={handleRefresh} lastUpdated={lastUpdated} />
-            <ThemeToggle />
-          </div>
+          <span className="text-lg font-semibold">Token Explorer</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
         </div>
       </header>
 
-      <main className="container max-w-7xl mx-auto px-4 md:px-6 py-8 space-y-8">
-        <TokenHeader
-          name="x402,402,402x"
-          symbol="X402"
-          contractAddress="7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU"
-          verified={false}
-        />
+      {!hasSearched ? (
+        <main className="container max-w-4xl mx-auto px-4 py-12 md:py-24">
+          <div className="text-center space-y-8">
+            <Badge 
+              variant="secondary" 
+              className="text-sm px-4 py-2 bg-muted/50 backdrop-blur-sm border-border"
+            >
+              ✨ Powered by Solana
+            </Badge>
 
-        <SocialLinks
-          website="https://example.com"
-          twitter="https://twitter.com/example"
-          telegram="https://t.me/example"
-        />
+            <div className="space-y-4">
+              <h1 className="text-5xl md:text-7xl font-bold leading-tight">
+                Discover 402 Tokens
+              </h1>
+              <h2 className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-blue-500 via-purple-500 to-green-500 bg-clip-text text-transparent">
+                On Solana
+              </h2>
+            </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <MarketMetrics
-            marketCap="$1,234,567"
-            fdv="$2,345,678"
-            volume24h="$987,654"
-            liquidity="$456,789"
-            volumeChange={12.5}
-          />
+            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              Explore all SPL tokens containing "402" or "x402" in their name or symbol. Track prices, view social links, and analyze on Dexscreener.
+            </p>
 
-          <TokenInfo
-            createdAt="Nov 4, 2025"
-            creator="9xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU"
-            totalSupply="1,000,000,000"
-            holders="1,234"
-          />
+            <form onSubmit={handleSearch} className="max-w-2xl mx-auto pt-8">
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input
+                  type="text"
+                  placeholder="Search by name, symbol, or mint address"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-12 h-14 text-base bg-card/50 backdrop-blur-sm border-border"
+                  data-testid="input-search"
+                />
+              </div>
+              <Button 
+                type="submit" 
+                className="mt-4 w-full h-12 text-base"
+                data-testid="button-search"
+              >
+                Search Tokens
+              </Button>
+            </form>
+          </div>
+        </main>
+      ) : (
+        <TokenResults searchQuery={searchQuery} onBack={() => setHasSearched(false)} />
+      )}
 
-          <TradingInfo
-            priceUsd="$0.001234"
-            priceSol="0.0000056 SOL"
-            priceChange24h={8.42}
-            high24h="$0.001345"
-            low24h="$0.001123"
-          />
-        </div>
-
-        <div className="text-center text-sm text-muted-foreground space-y-2 pt-8 pb-4">
-          <p>Data aggregated from DexScreener, Jupiter, and Pump.fun APIs</p>
-          <p className="text-xs">This is a prototype with mock data</p>
-        </div>
-      </main>
+      <footer className="container max-w-7xl mx-auto px-4 py-8 text-center text-sm text-muted-foreground">
+        <p>Data aggregated from DexScreener, Jupiter, and Pump.fun APIs</p>
+      </footer>
     </div>
   );
 }

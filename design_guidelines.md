@@ -1,14 +1,15 @@
-# Design Guidelines: x402,402,402x Solana Token Tracker
+# Design Guidelines: x402,402,402x Solana Token Explorer
 
 ## Design Approach
 
-**Reference-Based Approach**: Drawing inspiration from leading crypto data platforms (DexScreener, Jupiter, Birdeye, Pump.fun) to create a familiar yet polished token analytics dashboard. The design prioritizes data density, quick scannability, and crypto-community aesthetics while maintaining professional credibility.
+**Modern Crypto Explorer**: Drawing inspiration from contemporary Web3 applications with bold gradients, centered hero layouts, and search-first functionality. The design emphasizes visual impact, smooth gradients, and an immersive dark theme experience.
 
 **Key Design Principles**:
-- Data-first hierarchy: Critical metrics immediately visible
-- Crypto-native patterns: Copy buttons, address truncation, verification badges
-- Dashboard efficiency: Dense information without overwhelming
-- Trust signals: Professional polish that builds confidence in data accuracy
+- Hero-first layout: Large, centered typography with gradient accents
+- Search-driven experience: Prominent search functionality
+- Visual hierarchy through gradients: Purple/blue to green gradients for emphasis
+- Dark theme optimized: Deep backgrounds with vibrant accent colors
+- Modern Web3 aesthetics: Badges, smooth transitions, glass-morphism effects
 
 ---
 
